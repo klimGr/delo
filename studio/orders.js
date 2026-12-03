@@ -474,7 +474,7 @@ function render(scrollTop, anim) {
   app.innerHTML = top ? SCREENS[top.type](top) : TABS[state.tab]();
   document.body.classList.toggle('sub', !!top);
   tabbar.hidden = !!top;
-  tabbar.innerHTML = renderTabbar();
+  tabbar.innerHTML = sawPanel?.hidden===false?mainTabs("saw"):renderTabbar();
   if (tgBack) top ? tg.BackButton.show() : tg.BackButton.hide();
   if (scrollTop) window.scrollTo(0, 0);
   if (anim) {
@@ -1326,9 +1326,31 @@ if (inTelegram) {
 
 const landingTab=new URLSearchParams(location.search).get('tab');
 if(Object.hasOwn(TABS,landingTab))state.tab=landingTab;
+let sawPanel;
+function openMainTab(tab){
+  if(tab==='saw'){
+    if(!sawPanel){
+      sawPanel=document.createElement('iframe');sawPanel.id='saw-panel';sawPanel.title='Пила';sawPanel.src='?sawframe';document.body.insertBefore(sawPanel,tabbar);
+    }
+    app.hidden=true;sawPanel.hidden=false;tabbar.hidden=false;tabbar.innerHTML=mainTabs('saw');
+  }else{
+    if(sawPanel)sawPanel.hidden=true;
+    app.hidden=false;setTab(Object.hasOwn(TABS,tab)?tab:'home');
+  }
+}
+function selectMainTab(tab){
+  if(new URLSearchParams(location.search).get('tab')!==tab)history.pushState(null,'','?tab='+tab);
+  openMainTab(tab);
+}
+document.addEventListener('click',e=>{
+  const link=e.target.closest('#tabbar a');if(!link||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();selectMainTab(new URL(link.href).searchParams.get('tab'));
+});
+window.addEventListener('popstate',()=>{const params=new URLSearchParams(location.search);openMainTab(params.get('tab')||'home');const id=params.get('order');if(id && findOrder(id))go({type:'order',id})});
 const initialOrder=new URLSearchParams(location.search).get('order');
 if(initialOrder && findOrder(initialOrder))state.stack.push({type:'order',id:initialOrder});
 render();
+if(landingTab==='saw')openMainTab('saw');
 
 // офлайн-режим: файлы приложения сохраняются на телефоне (см. sw.js)
 

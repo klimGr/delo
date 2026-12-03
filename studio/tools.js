@@ -2128,6 +2128,7 @@ if (inTelegram) {
   if (tgVersion('7.7')) tg.disableVerticalSwipes();
 }
 
+if(query.has('sawframe')){const css=document.createElement('style');css.textContent='#tabbar,#returnOrder{display:none!important}body{padding-bottom:0}';document.head.append(css)}
 if(!TABS[state.tab]||state.tab==='tips'||orderId)state.tab='calc';
 if(orderId&&!query.has('calc'))for(const draft of Object.values(store.drafts))delete draft._saved;
 if(!orderId)state.tab='saw';

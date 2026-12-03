@@ -6,8 +6,10 @@
     const params=new URLSearchParams(location.search);
     const incoming=params.get('t'),fragment=new URLSearchParams(location.hash.slice(1));
     if(fragment.has('tgWebAppData'))sessionStorage.setItem('delo.telegram-session','1');
-    const inMini=!incoming && sessionStorage.getItem('delo.telegram-session')==='1';
-    if(inMini)await load('studio/telegram-web-app.js');
+    const installed=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const inMini=!installed && !incoming && sessionStorage.getItem('delo.telegram-session')==='1';
+    if(inMini && window.parent!==window && parent.Telegram)window.Telegram=parent.Telegram;
+    if(inMini && !window.Telegram)await load('studio/telegram-web-app.js');
     const tg=window.Telegram?.WebApp;
     const token=incoming || localStorage.getItem('delo.token.v1');
     const signed=tg?.initData;
@@ -29,4 +31,4 @@
     await load('studio/tips.js');
   }
   await load('studio/'+(inWorkshop?'tools':'orders')+'.js');
-})().catch(error=>{const message=document.createElement('p');message.style.cssText='max-width:440px;margin:18vh auto;padding:24px';message.textContent=error.message;document.getElementById('app').replaceChildren(message)});
+})().catch(error=>{const message=document.createElement('p');message.style.cssText='max-width:440px;margin:18vh auto;padding:24px';message.textContent=error.message;document.getElementById('app').replaceChildren(message);if(!location.hash.includes('tgWebAppData')){const form=document.createElement('form');form.style.cssText='max-width:400px;margin:auto;padding:16px';form.innerHTML='<label>Личная ссылка для этого устройства<input type="password" required autocomplete="off" placeholder="Вставь личную ссылку" style="width:100%;padding:12px"></label><button class="btn primary">Привязать устройство</button>';message.textContent='Войди один раз по своей личной ссылке. Дальше ПЛИНТУС открывается с иконки.';form.onsubmit=e=>{e.preventDefault();try{const u=new URL(form.querySelector('input').value);if(u.origin!==location.origin||!u.searchParams.get('t'))throw Error();location.replace(location.pathname+'?t='+encodeURIComponent(u.searchParams.get('t')))}catch{message.textContent='Нужна личная ссылка ПЛИНТУСА с кнопки «Установить».'}};message.after(form)}});

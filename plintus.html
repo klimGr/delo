@@ -13,11 +13,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Плинтус">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <script>const route=new URLSearchParams(location.search);window.inWorkshop=route.get("tab")==="saw"||route.has("calculations")||route.has("workshop");document.write('<link rel="stylesheet" href="studio/'+(inWorkshop?"tools":"orders")+'.css">')</script>
+  <script>const route=new URLSearchParams(location.search);window.inWorkshop=route.has("sawframe")||route.has("calculations")||route.has("workshop");document.write('<link rel="stylesheet" href="studio/'+(inWorkshop?"tools":"orders")+'.css">')</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="pwa.js" defer></script></head>
 <body>
-<script src="studio/navigation.js"></script><main id="app"></main>
+<style>html{background:#f2f2f7}@media(prefers-color-scheme:dark){html{background:#000}}#saw-panel{position:fixed;inset:0 0 calc(53px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 53px - env(safe-area-inset-bottom));border:0}</style><script src="studio/navigation.js"></script><main id="app"></main>
   <nav id="tabbar"></nav>
   <script src="studio/launch.js"></script>
 </body>
