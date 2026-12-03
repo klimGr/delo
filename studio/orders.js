@@ -70,6 +70,16 @@ const ICON = {
   camera: svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
+const ORDER_SOURCES = [
+  { id: 'avito', label: 'Авито', icon: svg('<g stroke="none"><circle cx="7" cy="15" r="5" fill="#00aaff"/><circle cx="16" cy="8" r="5" fill="#9b67eb"/><circle cx="17.5" cy="17" r="3" fill="#00be72"/><circle cx="6" cy="5.5" r="2.5" fill="#ff6868"/></g>') },
+  { id: 'profi', label: 'Профи', icon: svg('<rect x="3" y="6.5" width="18" height="14" rx="3"/><path d="M8.5 6V4.5h7V6M3 12c5 3 13 3 18 0M11 13h2"/>') },
+  { id: 'phone', label: 'Позвонили', icon: ICON.phone },
+];
+
+function sourceBadge(source) {
+  return `<span class="source-badge source-${source.id}">${source.icon}<span>${source.label}</span></span>`;
+}
+
 // Иконка приложения: профиль плинтуса на тёмном
 const APP_ICON = '<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#111113"/><path d="M34 28 H52 V44 C52 52 62 52 62 60 C62 68 72 70 72 78 V86 H86 V92 H34 Z" fill="#0A84FF"/></svg>';
 
@@ -875,6 +885,7 @@ function roomCalculations(o){
 function renderOrder({ id }) {
   const o = findOrder(id);
   if (!o) return notFound();
+  const source = ORDER_SOURCES.find(item => item.id === o.source);
   const isDone = o.status === 'done';
   const vols = (isDone ? o.fact : o.plan) || {};
   const s = shares(o);
@@ -896,6 +907,7 @@ function renderOrder({ id }) {
     <h2 class="section-title">Клиент</h2>
     <div class="list">
       ${infoRow('Имя', esc(o.client) || '—')}
+      ${source ? infoRow('Источник', sourceBadge(source)) : ''}
       ${o.phone ? infoRow('Телефон', mine ? `<a href="${telHref(o.phone)}">${esc(o.phone)}</a>` : esc(o.phone)) : ''}
       ${infoRow('Заказ', o.shared ? `Общий · ${PEOPLE[ownerOf(o)]} и ${esc(o.partnerName||PEOPLE[ownerOf(o)==="klim"?"ivan":"klim"])} · ${splitOf(o).label}` : 'Личный')}
     </div>
@@ -966,6 +978,13 @@ function renderEdit({ id, day }) {
         ${field('Имя', `<input name="client" placeholder="Ольга" value="${esc(o?.client)}">`)}
         ${field('Телефон', `<input name="phone" type="tel" inputmode="tel" placeholder="+7 900 123-45-67" value="${esc(o?.phone)}">`)}
       </div>
+
+      <fieldset class="source-picker">
+        <legend class="section-title">Откуда пришёл заказ</legend>
+        <div class="source-options">
+          ${ORDER_SOURCES.map(item => `<label><input type="radio" name="source" value="${item.id}" ${o?.source === item.id ? 'checked' : ''}>${sourceBadge(item)}</label>`).join('')}
+        </div>
+      </fieldset>
 
       ${shareBlock(o)}
 
@@ -1119,6 +1138,7 @@ function saveEdit(id, fd) {
   const o = existing || { id: uid(), status: 'planned', createdAt: Date.now(), owner: myKey };
   o.address = String(fd.get('address')).trim();
   o.date = fd.get('date');
+  if (ORDER_SOURCES.some(item => item.id === fd.get('source'))) o.source = fd.get('source');
   o.client = String(fd.get('client') || '').trim();
   o.phone = String(fd.get('phone') || '').trim();
   if (isMine(o)){o.shared=fd.has('shared');o.partnerName=String(fd.get('partnerName')||'').trim();o.partnerPct=Math.max(0,Math.min(100,Number(fd.get('partnerPct')??50)))}
