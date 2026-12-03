@@ -1,5 +1,5 @@
-const CACHE='plintus-shell-20261203-4';
-const files=['plintus.html','manifest.webmanifest','pwa.js','icon-180.png','icon-192.png','icon-512.png','studio/navigation.js','studio/launch.js','studio/telegram-web-app.js','studio/telegram-sdk-LICENSE.txt','studio/orders.js','studio/orders.css','studio/tools.js','studio/tools.css','studio/tips.js','studio/crown-measure.png','studio/saw-concepts.png'];
+const CACHE='plintus-shell-20261203-5';
+const files=['plintus.html','manifest.webmanifest','pwa.js','icon-180.png','icon-192.png','icon-512.png','studio/navigation.js','studio/launch.js','studio/telegram-web-app.js','studio/telegram-sdk-LICENSE.txt','studio/orders.js','studio/orders.css','studio/tools.js','studio/tools.css','studio/tips.js','studio/crown-measure.jpg','studio/saw-concepts.jpg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const key of await caches.keys())if(key.startsWith('plintus-shell-')&&key!==CACHE)await caches.delete(key);

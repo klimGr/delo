@@ -309,11 +309,14 @@ async function pull() {
   }
   offlineShown = false;
   commitNote();
+  const initialList = window.initialOrderList;
+  delete window.initialOrderList;
+  const canUseInitial = initialList && !queue.length && revision === 0;
   await flush();
   if (queue.length) return; // не всё отправлено — не затираем свои правки
   try {
     const requestRevision=revision;
-    const res = await api({ action: 'list' });
+    const res = canUseInitial && revision === 0 ? initialList : await api({ action: 'list' });
     if (requestRevision!==revision || queue.length || noteDirty) return; // пока ждали ответ, появились свои правки — они важнее
     orders = res.orders.filter(r => r.type !== 'note' && isMine(r));
     notes = res.orders.filter(r => r.type === 'note' && isMine(r));

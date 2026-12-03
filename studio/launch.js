@@ -18,18 +18,26 @@
     if(inMini && !window.Telegram?.WebApp)await load('studio/telegram-web-app.js');
     const tg=window.Telegram?.WebApp;
     if(inMini){document.getElementById('app').textContent='Открываем ПЛИНТУС…';tg?.ready()}
-    const token=incoming || localStorage.getItem('delo.token.v1');
+    const cookieToken = installed && document.cookie.split('; ').find(item => item.startsWith('plintus_install='))?.slice('plintus_install='.length);
+    const token=incoming || localStorage.getItem('delo.token.v1') || cookieToken;
     const signed=tg?.initData;
     if(signed?String(tg.initDataUnsafe?.user?.id)!==owner:!token || token.split('.')[0]!==owner)throw Error('Для первого входа открой «ПЛИНТУС» из своего Telegram.');
     if(signed && sessionStorage.getItem('delo.checked-init')!==signed){
       const res=await verify('https://uizymjtflqoicpnifoue.functions.supabase.co/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'list',initData:signed})});
       if(!res.ok)throw Error('Сервер не подтвердил вход. Открой приложение заново из Telegram.');
+      if(!inWorkshop)window.initialOrderList=await res.json();
       sessionStorage.setItem('delo.checked-init',signed);
     }
     if(!signed && token!==localStorage.getItem('delo.verified-token')){
       const res=await verify('https://uizymjtflqoicpnifoue.functions.supabase.co/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'list',token})});
       if(!res.ok)throw Error('Для первого входа нужна действующая личная ссылка и подключение к интернету.');
+      if(!inWorkshop)window.initialOrderList=await res.json();
       localStorage.setItem('delo.token.v1',token);localStorage.setItem('delo.verified-token',token);
+    }
+    if (!signed && token && !inWorkshop) {
+      // Only the standalone entry document needs the handoff during installation.
+      document.cookie = 'plintus_install=' + (installed ? '' : encodeURIComponent(token)) +
+        '; Path=/delo/plintus.html; Secure; SameSite=Strict; Max-Age=' + (installed ? 0 : 3600);
     }
     if(incoming){params.delete('t');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash)}
   }
